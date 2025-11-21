@@ -227,6 +227,3 @@ Smart-Queue-Monitoring-System/
 │       └── summary.txt
 └── README.md
 ```
-
-## License
-The contents of this repository are covered under the [MIT License](https://github.com/ObinnaIheanachor/Smart-Queue-Monitoring-System/blob/master/LICENSE)
