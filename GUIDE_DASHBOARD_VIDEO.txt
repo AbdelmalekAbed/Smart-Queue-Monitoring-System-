@@ -1,0 +1,158 @@
+╔════════════════════════════════════════════════════════════════╗
+║           DASHBOARD AVEC VIDÉOS INTÉGRÉES - GUIDE             ║
+╚════════════════════════════════════════════════════════════════╝
+
+📹 NOUVELLES FONCTIONNALITÉS
+══════════════════════════════════════════════════════════════════
+
+Le dashboard affiche maintenant 2 vidéos côte à côte :
+
+┌─────────────────────────────────────────────────────────────┐
+│  📹 Vidéo Originale        |  🎯 Analyse IA en Temps Réel   │
+│  ─────────────────────     |  ──────────────────────────    │
+│                            |                                 │
+│  [Vidéo source]            |  [Vidéo annotée]               │
+│  queue_2.mp4               |  output_video.mp4              │
+│                            |                                 │
+│  ▶️ Lecture  🔄 Recommencer |  ▶️ Lecture  🔄  🔗 Sync      │
+└─────────────────────────────────────────────────────────────┘
+
+🎮 CONTRÔLES VIDÉO
+══════════════════════════════════════════════════════════════════
+
+BOUTONS DISPONIBLES:
+  ▶️ Lecture/Pause : Démarre ou arrête la vidéo
+  🔄 Recommencer   : Remet la vidéo au début
+  🔗 Synchroniser  : Synchronise les 2 vidéos (vidéo analysée)
+
+CONTRÔLES NATIFS:
+  • Barre de progression : Cliquez pour sauter à un moment
+  • Volume : Réglez le son
+  • Plein écran : Double-clic sur la vidéo
+
+AUTO-SYNCHRONISATION:
+  Les vidéos se synchronisent automatiquement !
+  • Play sur originale → Play sur analysée
+  • Pause sur originale → Pause sur analysée
+  • Avance/recul → Les deux suivent ensemble
+
+📊 COMPARAISON VISUELLE
+══════════════════════════════════════════════════════════════════
+
+VIDÉO GAUCHE (Originale):
+  ✓ Vidéo brute sans traitement
+  ✓ Perspective originale de la caméra
+  ✓ Utilisée comme référence
+
+VIDÉO DROITE (Analysée):
+  ✓ Détection des personnes (bounding boxes)
+  ✓ Zones colorées (Queue / Caisse)
+  ✓ Labels avec ID clients (C1, C2, C3...)
+  ✓ Temps d'attente en temps réel
+  ✓ Alertes visuelles (🚨 si > 2 minutes)
+  ✓ Header avec statistiques
+  ✓ Triangles d'alerte au-dessus des clients
+
+🎯 UTILISATION RECOMMANDÉE
+══════════════════════════════════════════════════════════════════
+
+POUR UNE DÉMONSTRATION:
+1. Lancez les deux vidéos en même temps (▶️)
+2. Regardez la vidéo analysée (droite) pour voir l'IA en action
+3. Comparez avec la vidéo originale (gauche)
+4. Pointez les éléments détectés et expliqués
+
+POUR UNE ANALYSE DÉTAILLÉE:
+1. Mettez en pause à un moment précis
+2. Observez les annotations (IDs, zones, temps)
+3. Vérifiez les statistiques en dessous
+4. Comparez avec les graphiques du dashboard
+
+POUR UN RAPPORT:
+1. Capturez des screenshots des moments clés
+2. Notez les alertes déclenchées
+3. Référez-vous aux temps d'attente affichés
+4. Utilisez les données des graphiques
+
+📁 FICHIERS UTILISÉS
+══════════════════════════════════════════════════════════════════
+
+SOURCES:
+  test/queue_2.mp4
+    └─> Vidéo originale de la file d'attente
+
+RÉSULTATS:
+  results/queue_2_analysis/output_video.mp4
+    └─> Vidéo analysée avec annotations IA
+
+DONNÉES:
+  results/queue_2_analysis/queue_statistics.csv
+    └─> Données détaillées frame par frame
+  results/queue_2_analysis/summary.txt
+    └─> Résumé textuel de l'analyse
+  results/queue_2_analysis/alerts.json
+    └─> Liste des alertes déclenchées
+
+🔄 CHANGER DE VIDÉO
+══════════════════════════════════════════════════════════════════
+
+Pour utiliser une autre vidéo (queue_3, queue_4, etc.):
+
+MÉTHODE 1: Éditer dashboard_clean.html
+  1. Ouvrez dashboard_clean.html
+  2. Trouvez: <source src="test/queue_2.mp4"
+  3. Changez en: <source src="test/queue_3.mp4"
+  4. Trouvez: src="results/queue_2_analysis/output_video.mp4"
+  5. Changez en: src="results/queue_3_analysis/output_video.mp4"
+
+MÉTHODE 2: Analyser d'abord la vidéo
+  1. python3 queue_analyzer.py test/queue_X.mp4
+  2. Attendez la fin de l'analyse
+  3. Modifiez le dashboard pour pointer vers queue_X
+
+💡 ASTUCES
+══════════════════════════════════════════════════════════════════
+
+POUR PRÉSENTER AU JURY:
+  • Démarrez avec vidéo originale seule (expliquez le contexte)
+  • Lancez la vidéo analysée (montrez les détections)
+  • Pointez les alertes en rouge (> 2 minutes)
+  • Expliquez le système de zones
+  • Montrez les statistiques en temps réel
+  • Référez-vous aux graphiques en bas
+
+SI LES VIDÉOS NE SE CHARGENT PAS:
+  • Vérifiez que les fichiers existent dans les dossiers
+  • Ouvrez le dashboard depuis le dossier racine du projet
+  • Utilisez un serveur local si nécessaire:
+    python3 -m http.server 8000
+    → Puis ouvrez: http://localhost:8000/dashboard_clean.html
+
+SI LES VIDÉOS NE SONT PAS SYNCHRONISÉES:
+  • Cliquez sur le bouton 🔗 Synchroniser
+  • Ou rechargez la page (F5)
+  • Les vidéos devraient se sync automatiquement
+
+🚀 FONCTIONNALITÉS EN TEMPS RÉEL
+══════════════════════════════════════════════════════════════════
+
+Le dashboard met à jour automatiquement:
+  ✓ Horloge (toutes les secondes)
+  ✓ Statistiques (toutes les 3 secondes)
+  ✓ Graphiques (synchronisés avec les stats)
+  ✓ Tableau des clients (temps d'attente en direct)
+  ✓ Bannière d'alerte (si clients > 2 minutes)
+
+🎬 PRÊT POUR LA DÉMONSTRATION !
+══════════════════════════════════════════════════════════════════
+
+Votre dashboard est maintenant:
+  ✓ Interactif avec vidéos côte à côte
+  ✓ Synchronisation automatique
+  ✓ Comparaison visuelle claire
+  ✓ Statistiques en temps réel
+  ✓ Interface professionnelle
+  ✓ Prêt pour présentation jury
+
+Ouvrez: dashboard_clean.html
+Et profitez de votre système de monitoring complet ! 🎉

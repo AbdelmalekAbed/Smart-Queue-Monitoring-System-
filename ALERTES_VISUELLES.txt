@@ -1,0 +1,209 @@
+╔════════════════════════════════════════════════════════════════╗
+║       AFFICHAGE DES ALERTES DANS LA VIDÉO - GUIDE COMPLET     ║
+╚════════════════════════════════════════════════════════════════╝
+
+📺 ÉLÉMENTS VISUELS D'ALERTE DANS LA VIDÉO
+══════════════════════════════════════════════════════════════════
+
+Quand un client attend plus de 2 MINUTES (120 secondes), le système
+affiche PLUSIEURS indicateurs visuels pour attirer l'attention :
+
+┌──────────────────────────────────────────────────────────────┐
+│ 1️⃣  BOUNDING BOX CLIGNOTANTE                                 │
+└──────────────────────────────────────────────────────────────┘
+
+Autour du client en alerte :
+  • Couleur : ROUGE VIF clignotant
+  • Épaisseur : 5 pixels (plus épais que les autres)
+  • Effet : Alterne entre rouge clair et rouge foncé
+  • Fréquence : Change toutes les 10 frames
+
+Exemple visuel :
+  ┏━━━━━━━━━━┓
+  ┃  CLIENT  ┃  ← Box rouge épaisse qui clignote
+  ┗━━━━━━━━━━┛
+
+┌──────────────────────────────────────────────────────────────┐
+│ 2️⃣  TRIANGLE D'ALERTE AU-DESSUS DU CLIENT                    │
+└──────────────────────────────────────────────────────────────┘
+
+Icône triangulaire style "panneau de danger" :
+  • Position : Au-dessus de la bounding box
+  • Forme : Triangle pointant vers le bas
+  • Taille : 30 pixels
+  • Couleurs : ROUGE ↔ JAUNE (clignotant rapide)
+  • Symbole : Point d'exclamation blanc "!" au centre
+  • Fréquence : Change toutes les 5 frames
+
+Exemple visuel :
+       ⚠️
+       /!\     ← Triangle rouge/jaune avec "!"
+      /   \
+     /_____\
+  ┏━━━━━━━━━━┓
+  ┃  CLIENT  ┃
+  ┗━━━━━━━━━━┛
+
+┌──────────────────────────────────────────────────────────────┐
+│ 3️⃣  LABEL PERSONNALISÉ                                       │
+└──────────────────────────────────────────────────────────────┘
+
+Étiquette affichant le temps d'attente :
+  • Format : "🚨 C[ID] | ALERTE: Xm Ys 🚨"
+  • Exemple : "🚨 C7 | ALERTE: 2m 15s 🚨"
+  • Couleur du texte : Blanc
+  • Fond : ROUGE FONCÉ (au lieu de noir)
+  • Police : Plus visible et en gras
+
+Exemple visuel :
+  ┌─────────────────────────┐
+  │ 🚨 C7 | ALERTE: 2m 15s 🚨 │ ← Fond rouge
+  └─────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────┐
+│ 4️⃣  GRAND PANNEAU D'ALERTE (Coin supérieur droit)           │
+└──────────────────────────────────────────────────────────────┘
+
+Panneau visible en permanence quand il y a des alertes :
+  • Position : Coin supérieur droit de la vidéo
+  • Taille : 400x100 pixels
+  • Fond : ROUGE semi-transparent (80% opacité)
+  • Bordure : Blanche/Jaune clignotante (4 pixels)
+  • Contenu :
+    - Titre : "🚨 ALERTE 🚨"
+    - Nombre : "X client(s)"
+    - Info : "attente > 2 minutes"
+
+Exemple visuel (coin supérieur droit) :
+  ┏━━━━━━━━━━━━━━━━━━━━━━━━━┓
+  ┃    🚨 ALERTE 🚨          ┃
+  ┃    3 client(s)           ┃  ← Fond rouge clignotant
+  ┃  attente > 2 minutes     ┃
+  ┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+┌──────────────────────────────────────────────────────────────┐
+│ 5️⃣  BANNIÈRE DANS LE HEADER                                 │
+└──────────────────────────────────────────────────────────────┘
+
+Bande rouge en bas du header (en haut de la vidéo) :
+  • Position : Bas du header
+  • Couleur : ROUGE clignotant
+  • Texte : "🚨 ALERTE: X client(s) attendent > 2 minutes! (Total: Y)"
+  • Fréquence : Change toutes les 15 frames
+
+Exemple visuel :
+  ╔═══════════════════════════════════════════════════════╗
+  ║ ANALYSE DE QUEUE - TEMPS D'ATTENTE     [●] ACTIF     ║
+  ║ EN QUEUE: 5 | A LA CAISSE: 1 | TEMPS MOY: 45s       ║
+  ╠═══════════════════════════════════════════════════════╣
+  ║ 🚨 ALERTE: 2 client(s) attendent > 2 minutes! (3)    ║ ← Bande rouge
+  ╚═══════════════════════════════════════════════════════╝
+
+📊 RÉCAPITULATIF DES EFFETS VISUELS
+══════════════════════════════════════════════════════════════════
+
+Pour UN CLIENT en alerte, vous verrez :
+  ✓ Triangle d'alerte ⚠️ au-dessus (rouge/jaune clignotant)
+  ✓ Bounding box rouge épaisse (5px) qui clignote
+  ✓ Label spécial avec fond rouge "🚨 C7 | ALERTE: 2m 15s 🚨"
+
+Pour PLUSIEURS CLIENTS en alerte, vous verrez EN PLUS :
+  ✓ Grand panneau rouge dans le coin supérieur droit
+  ✓ Bannière rouge dans le header
+
+🎨 CODES COULEURS
+══════════════════════════════════════════════════════════════════
+
+  ALERTE ACTIVE :
+    • Rouge vif (0, 0, 255) - Principal
+    • Rouge foncé (0, 0, 200) - Alternance
+    • Jaune (0, 255, 255) - Triangle alternance
+    • Blanc (255, 255, 255) - Texte et bordures
+
+  CLIENTS NORMAUX :
+    • Rouge (0, 0, 255) - En queue
+    • Orange (0, 165, 255) - À la caisse
+    • Vert (0, 255, 0) - Terminé
+    • Gris (128, 128, 128) - Staff
+
+⏱️ FRÉQUENCES DE CLIGNOTEMENT
+══════════════════════════════════════════════════════════════════
+
+  Triangle d'alerte : Toutes les 5 frames (très rapide)
+  Bounding box : Toutes les 10 frames (rapide)
+  Grand panneau : Toutes les 10 frames (rapide)
+  Bannière header : Toutes les 15 frames (modéré)
+
+  → Plus l'élément est proche du client, plus il clignote vite
+
+📸 EXEMPLE COMPLET
+══════════════════════════════════════════════════════════════════
+
+Scène : 3 clients dans la queue, 1 en alerte (C7 attend 2m 30s)
+
+  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+  ┃ 🚨 ALERTE: 1 client(s) attendent > 2 minutes! (1) ┃ ← Header
+  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                    ┏━━━━━━━━━━━━━━━━┓
+                                    ┃  🚨 ALERTE 🚨  ┃ ← Panneau
+                                    ┃  1 client(s)   ┃   droit
+                                    ┃ attente > 2min ┃
+                                    ┗━━━━━━━━━━━━━━━━┛
+
+  Zone Queue:
+          ⚠️                           Normal         Normal
+         /!\                          ┌────┐         ┌────┐
+        /___\                         │ C5 │         │ C6 │
+  ┌────────────────┐                  └────┘         └────┘
+  │ 🚨 C7 | 2m30s 🚨 │ ← ALERTE      C5 | 45s      C6 | 38s
+  └────────────────┘
+      ┃ Box rouge ┃
+      ┃ clignotante┃
+      ┗━━━━━━━━━━━┛
+
+  Zone Caisse:
+         ┌────┐
+         │ C4 │
+         └────┘
+      C4 | CAISSE
+
+🚀 POUR TESTER
+══════════════════════════════════════════════════════════════════
+
+Pour voir les alertes en action :
+
+1. Lancez l'analyse :
+   python3 queue_analyzer.py video.mp4
+
+2. Si vous voulez tester avec un seuil plus court (30 secondes) :
+   - Éditez queue_analyzer.py
+   - Changez : self.ALERT_THRESHOLD = 30.0
+   - Relancez l'analyse
+
+3. Regardez la vidéo de sortie dans :
+   results/[video]_analysis/output_video.mp4
+
+4. Les alertes apparaîtront automatiquement quand un client
+   dépasse le seuil de temps d'attente !
+
+✅ AVANTAGES DE CET AFFICHAGE
+══════════════════════════════════════════════════════════════════
+
+  • IMPOSSIBLE À MANQUER : 5 indicateurs visuels différents
+  • CLIGNOTANT : Attire immédiatement l'attention
+  • INFORMATIONS CLAIRES : Temps exact affiché
+  • CONTEXTE GLOBAL : Panneau montre le nombre total
+  • IDENTIFICATION RAPIDE : Triangle au-dessus du client
+
+💡 CONSEILS D'UTILISATION
+══════════════════════════════════════════════════════════════════
+
+  • Regardez la vidéo en temps réel pendant le traitement
+  • Les alertes sont ÉGALEMENT enregistrées dans alerts.json
+  • Utilisez le panneau de droite pour connaître le nombre total
+  • Les triangles vous aident à localiser rapidement les clients
+  • La bannière du header donne une vue d'ensemble
+
+╔════════════════════════════════════════════════════════════════╗
+║  🎬 LES ALERTES SONT MAINTENANT ULTRA-VISIBLES DANS LA VIDÉO ! ║
+╚════════════════════════════════════════════════════════════════╝

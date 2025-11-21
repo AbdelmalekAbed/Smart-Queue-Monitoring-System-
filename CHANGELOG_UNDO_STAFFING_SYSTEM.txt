@@ -1,0 +1,139 @@
+═══════════════════════════════════════════════════════════════════
+   CHANGELOG - SUPPRESSION DU SYSTÈME DE RECOMMANDATION D'EMPLOYÉ
+═══════════════════════════════════════════════════════════════════
+
+DATE: $(date +"%Y-%m-%d")
+ACTION: UNDO - Suppression complète du système de recommandation d'employé
+
+═══════════════════════════════════════════════════════════════════
+📋 RÉSUMÉ
+═══════════════════════════════════════════════════════════════════
+
+Le système de recommandation d'employé ajouté précédemment a été 
+complètement supprimé à la demande de l'utilisateur. Le système 
+conserve uniquement les métriques de performance IA.
+
+═══════════════════════════════════════════════════════════════════
+🔧 MODIFICATIONS EFFECTUÉES
+═══════════════════════════════════════════════════════════════════
+
+1. FICHIER: queue_analyzer.py
+   ✅ Supprimé: fonction get_staffing_recommendation() (~90 lignes)
+   ✅ Supprimé: appel de la fonction dans update()
+   ✅ Supprimé: colonnes CSV staffing (need_staff, staff_priority, staff_score)
+   ✅ Supprimé: écriture des données staffing dans le CSV
+   ✅ Supprimé: panneau vidéo overlay de recommandation (~55 lignes)
+   
+   Structure CSV restaurée à 16 colonnes:
+   - frame_id, timestamp, alert_count, customers, workers
+   - in_queue, at_cashdesk, completed_customers
+   - avg_wait_time, max_wait_time, min_wait_time
+   - detection_confidence, detection_rate, id_switches
+   - id_switch_rate, track_stability
+
+2. FICHIER: dashboard_clean.html
+   ✅ Supprimé: bannière HTML de recommandation staffing
+   ✅ Supprimé: JavaScript de gestion de la bannière (~30 lignes)
+   ✅ Supprimé: parsing CSV des colonnes staffing
+   
+   Éléments conservés:
+   - Bannière d'alerte existante (temps d'attente > 2 min)
+   - 4 cartes de métriques de performance
+   - Graphique temps d'attente avec valeurs réelles
+
+3. FICHIERS SUPPRIMÉS
+   ✅ test_staffing_recommendation.py (script de test)
+   ✅ SYSTEME_RECOMMANDATION_EMPLOYE.txt → ARCHIVE_*
+
+4. FICHIER: CSV Results
+   ✅ Données restaurées avec test_metrics_dashboard.py
+   ✅ 2842 lignes avec uniquement les métriques de performance
+   ✅ Pas de colonnes staffing
+
+═══════════════════════════════════════════════════════════════════
+✓ ÉTAT ACTUEL DU SYSTÈME
+═══════════════════════════════════════════════════════════════════
+
+FONCTIONNALITÉS ACTIVES:
+✅ Détection et suivi des personnes (YOLOv8 + DeepSORT)
+✅ Analyse des zones (Queue, Cashdesk, Completed)
+✅ Calcul des temps d'attente
+✅ Système d'alertes (attente > 2 minutes)
+✅ 4 Métriques de performance IA:
+   - Detection Confidence (0-100%)
+   - Detection Rate (detections/frame)
+   - ID Switches (count + %)
+   - Track Stability (0-100%)
+✅ Dashboard avec graphique temps réel
+✅ Export CSV avec métriques
+
+FONCTIONNALITÉS SUPPRIMÉES:
+❌ Système de recommandation d'employé
+❌ Scoring de surcharge (0-100 points)
+❌ Niveaux de priorité (CRITICAL/HIGH/MEDIUM/LOW)
+❌ Bannière de recommandation staffing
+❌ Panneau vidéo overlay staffing
+❌ Colonnes CSV staffing
+
+═══════════════════════════════════════════════════════════════════
+🔍 VÉRIFICATIONS
+═══════════════════════════════════════════════════════════════════
+
+✅ Aucune erreur de syntaxe dans queue_analyzer.py
+✅ Aucune erreur dans dashboard_clean.html
+✅ Aucune référence à "staff", "employe", "recommendation" restante
+✅ CSV structure validée (16 colonnes)
+✅ Documentation archivée
+
+═══════════════════════════════════════════════════════════════════
+📊 STRUCTURE CSV FINALE
+═══════════════════════════════════════════════════════════════════
+
+Colonnes (16 total):
+1.  frame_id                 - ID de la frame
+2.  timestamp                - Horodatage
+3.  alert_count              - Nombre d'alertes
+4.  customers                - Total clients détectés
+5.  workers                  - Total employés détectés
+6.  in_queue                 - Clients en file
+7.  at_cashdesk              - Clients à la caisse
+8.  completed_customers      - Clients servis
+9.  avg_wait_time            - Temps attente moyen (s)
+10. max_wait_time            - Temps attente max (s)
+11. min_wait_time            - Temps attente min (s)
+12. detection_confidence     - Confiance détection (%)
+13. detection_rate           - Taux de détection (nb/frame)
+14. id_switches              - Changements d'ID (count)
+15. id_switch_rate           - Taux changement ID (%)
+16. track_stability          - Stabilité tracking (%)
+
+═══════════════════════════════════════════════════════════════════
+📝 NOTES TECHNIQUES
+═══════════════════════════════════════════════════════════════════
+
+• La suppression a été effectuée de manière systématique et propre
+• Aucun code "mort" ou commenté n'a été laissé
+• Les métriques de performance IA restent pleinement fonctionnelles
+• Le graphique temps d'attente utilise des valeurs décimales réelles
+• Le système est prêt pour une nouvelle analyse vidéo
+
+═══════════════════════════════════════════════════════════════════
+🚀 PROCHAINES ÉTAPES (Optionnel)
+═══════════════════════════════════════════════════════════════════
+
+Pour générer de nouvelles données avec le système restauré:
+
+1. Lancer une analyse vidéo:
+   python queue_analyzer.py --video test/queue_2.mp4 \
+                           --zones zones.json \
+                           --output results/queue_2_analysis
+
+2. Vérifier le CSV généré:
+   head -n 5 results/queue_2_analysis/queue_stats.csv
+
+3. Ouvrir le dashboard:
+   firefox dashboard_clean.html
+
+═══════════════════════════════════════════════════════════════════
+FIN DU CHANGELOG
+═══════════════════════════════════════════════════════════════════

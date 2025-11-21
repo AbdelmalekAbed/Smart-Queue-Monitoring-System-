@@ -1,0 +1,9 @@
+flask
+flask-cors
+flask-socketio
+python-socketio
+opencv-python
+supervision>=0.17.0
+inference
+ultralytics
+numpy

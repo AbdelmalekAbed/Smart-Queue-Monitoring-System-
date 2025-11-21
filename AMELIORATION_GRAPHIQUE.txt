@@ -1,0 +1,238 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║            AMÉLIORATION DU GRAPHIQUE TEMPS D'ATTENTE EN TEMPS RÉEL           ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📅 Date: 2025-11-16
+✅ Statut: AMÉLIORATIONS APPLIQUÉES
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 PROBLÈME INITIAL
+═══════════════════════════════════════════════════════════════════════════════
+
+❌ AVANT:
+   • Graphique avec ligne STATIQUE
+   • Données factices: [30, 45, 38, 52, 45, 41, 45]
+   • Labels fixes: ['0s', '10s', '20s', '30s', '40s', '50s', '60s']
+   • Valeurs ENTIÈRES uniquement
+   • Aucune synchronisation avec la vidéo
+   • Ne reflétait PAS les vraies données du CSV
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ SOLUTION IMPLÉMENTÉE
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 OBJECTIFS:
+   1. Utiliser les VRAIES données du CSV
+   2. Afficher les valeurs DÉCIMALES (non arrondies)
+   3. Créer une fenêtre glissante dynamique
+   4. Synchroniser avec la lecture de la vidéo
+   5. Mettre à jour en temps réel
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 MODIFICATIONS TECHNIQUES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. INITIALISATION DU GRAPHIQUE
+   ────────────────────────────────────────────────────────────────────────
+
+   AVANT:
+   ```javascript
+   data: {
+       labels: ['0s', '10s', '20s', '30s', '40s', '50s', '60s'],
+       datasets: [{
+           data: [30, 45, 38, 52, 45, 41, 45],
+           ...
+       }]
+   }
+   ```
+
+   APRÈS:
+   ```javascript
+   data: {
+       labels: [],  // ← Commence VIDE
+       datasets: [{
+           data: [],  // ← Commence VIDE
+           label: 'Temps d\'attente moyen (secondes)',
+           tension: 0.4,  // ← Courbe lisse
+           ...
+       }]
+   }
+   ```
+
+   ✅ Le graphique se remplit progressivement avec les vraies données
+
+
+2. FENÊTRE GLISSANTE DE 30 SECONDES
+   ────────────────────────────────────────────────────────────────────────
+
+   ```javascript
+   // Calculer l'index de départ (30 secondes en arrière)
+   const fps = 15; // Approximation moyenne
+   const windowSize = 30 * fps; // 30 secondes = 450 frames
+   const startIndex = Math.max(0, currentFrameIndex - windowSize);
+   
+   // Extraire les données (1 frame sur 15 pour lisibilité)
+   const recentFrames = [];
+   for (let i = startIndex; i <= currentFrameIndex; i += 15) {
+       if (i < queueData.length) {
+           recentFrames.push(queueData[i]);
+       }
+   }
+   ```
+
+   ✅ Affiche toujours les 30 dernières secondes
+   ✅ Échantillonnage intelligent (1 point/seconde)
+
+
+3. UTILISATION DES VALEURS RÉELLES
+   ────────────────────────────────────────────────────────────────────────
+
+   AVANT:
+   ```javascript
+   const waitTimes = recentFrames.map(d => Math.round(d.avg_wait_time));
+   //                                    ^^^^^^^^^^^ ARRONDI !
+   ```
+
+   APRÈS:
+   ```javascript
+   const waitTimes = recentFrames.map(d => {
+       return d.avg_wait_time; // ← VALEUR RÉELLE avec décimales
+   });
+   ```
+
+   ✅ Pas d'arrondi
+   ✅ Précision maximale (ex: 1.1986742370883885s)
+
+
+4. AMÉLIORATION DE L'AFFICHAGE
+   ────────────────────────────────────────────────────────────────────────
+
+   AJOUTS:
+   • Titres des axes (X: "Temps vidéo", Y: "Temps d'attente")
+   • Format des ticks avec 1 décimale: "45.3s"
+   • Tooltip personnalisé avec 2 décimales
+   • Courbe lissée (tension: 0.4)
+   • Points avec bordure blanche
+   • Rotation des labels (45°)
+   • Interaction améliorée
+
+   ```javascript
+   ticks: {
+       precision: 1,
+       callback: function(value) {
+           return value.toFixed(1) + 's';
+       }
+   },
+   tooltip: {
+       callbacks: {
+           label: function(context) {
+               return 'Temps d\'attente: ' + 
+                      context.parsed.y.toFixed(2) + 's';
+           }
+       }
+   }
+   ```
+
+
+5. SYNCHRONISATION AVEC LA VIDÉO
+   ────────────────────────────────────────────────────────────────────────
+
+   ```javascript
+   video.addEventListener('timeupdate', () => {
+       if (queueData.length > 0) {
+           const currentTime = video.currentTime;
+           const frameIndex = queueData.findIndex(
+               data => data.time_sec >= currentTime
+           );
+           
+           if (frameIndex >= 0) {
+               currentFrameIndex = frameIndex;
+               updateDashboardWithRealData(queueData[frameIndex]);
+               // ↑ Met à jour le graphique automatiquement
+           }
+       }
+   });
+   ```
+
+   ✅ Le graphique suit la vidéo en temps réel
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📈 RÉSULTAT FINAL
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ COMPORTEMENT DU GRAPHIQUE:
+
+   1. Au démarrage de la vidéo:
+      • Graphique vide
+      • Se remplit progressivement
+
+   2. Pendant la lecture:
+      • Fenêtre glissante de 30 secondes
+      • Courbe fluide avec valeurs réelles
+      • Mise à jour frame par frame
+
+   3. Valeurs affichées:
+      • DÉCIMALES: 1.20s, 3.47s, 5.89s
+      • PAS entières: 1s, 3s, 5s
+      • Précision: 2 décimales dans tooltip
+
+   4. Synchronisation:
+      • Pause vidéo → graphique pause
+      • Seek vidéo → graphique se met à jour
+      • Redémarrage → graphique recommence
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 VÉRIFICATION DES DONNÉES
+═══════════════════════════════════════════════════════════════════════════════
+
+Données du CSV vérifiées:
+✅ 76.8% des valeurs sont NON-ENTIÈRES
+✅ Exemples réels:
+   • Frame 644: avg_wait = 1.1986742370883885s
+   • Frame 645: avg_wait = 1.1986742370883885s
+   • Frame 646: avg_wait = 1.1986742370883885s
+
+✅ Le graphique affiche ces valeurs EXACTES (sans arrondi)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎨 COMPARAISON VISUELLE
+═══════════════════════════════════════════════════════════════════════════════
+
+AVANT:                          APRÈS:
+┌───────────────────┐          ┌───────────────────┐
+│  Ligne statique   │          │  Courbe dynamique │
+│  Données fixes    │          │  Vraies données   │
+│  Valeurs entières │          │  Valeurs réelles  │
+│  [30,45,38,52]    │          │  [1.20,3.47,5.89] │
+└───────────────────┘          └───────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 UTILISATION
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Ouvrir le dashboard:
+   http://localhost:8000/dashboard_clean.html
+
+2. Lancer la vidéo analysée (droite)
+
+3. Observer le graphique "📈 Temps d'Attente en Temps Réel":
+   ✅ Se remplit progressivement
+   ✅ Affiche valeurs avec décimales
+   ✅ Fenêtre glissante de 30 secondes
+   ✅ Suit la vidéo en temps réel
+
+4. Interagir:
+   • Survoler les points → tooltip avec précision
+   • Pause vidéo → graphique pause
+   • Seek → graphique met à jour la fenêtre
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ AMÉLIORATIONS RÉUSSIES !

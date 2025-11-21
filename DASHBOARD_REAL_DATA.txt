@@ -1,0 +1,215 @@
+╔════════════════════════════════════════════════════════════════╗
+║      DASHBOARD AVEC DONNÉES RÉELLES - MODE D'EMPLOI           ║
+╚════════════════════════════════════════════════════════════════╝
+
+🎯 LANCEMENT DU DASHBOARD
+══════════════════════════════════════════════════════════════════
+
+MÉTHODE 1: Script Automatique (RECOMMANDÉ)
+───────────────────────────────────────────────────────────────────
+  python3 start_dashboard.py
+
+  ✅ Lance un serveur HTTP sur le port 8000
+  ✅ Ouvre automatiquement le navigateur
+  ✅ Charge les données réelles du CSV
+  ✅ Synchronise avec la vidéo
+
+  Arrêt: Ctrl+C dans le terminal
+
+MÉTHODE 2: Serveur Manuel
+───────────────────────────────────────────────────────────────────
+  python3 -m http.server 8000
+  
+  Puis ouvrez: http://localhost:8000/dashboard_clean.html
+
+📊 DONNÉES RÉELLES vs SIMULÉES
+══════════════════════════════════════════════════════════════════
+
+AVEC SERVEUR HTTP (Données Réelles):
+  ✓ Lit results/queue_2_analysis/queue_statistics.csv
+  ✓ Se synchronise avec le temps de la vidéo
+  ✓ Affiche les vraies valeurs frame par frame
+  ✓ Graphiques basés sur l'historique réel
+  ✓ Tableau des clients avec données exactes
+
+SANS SERVEUR (Mode Fallback):
+  ⚠️ Génère des données aléatoires
+  ⚠️ Pour démonstration seulement
+  ⚠️ Ne reflète pas la vraie analyse
+
+🎬 SYNCHRONISATION VIDÉO-DONNÉES
+══════════════════════════════════════════════════════════════════
+
+Le dashboard écoute l'événement 'timeupdate' de la vidéo analysée:
+
+  Vidéo à 0s    → Affiche données de la frame 0
+  Vidéo à 10s   → Affiche données de la frame ~150
+  Vidéo à 20s   → Affiche données de la frame ~300
+  etc.
+
+Les statistiques changent EN TEMPS RÉEL pendant la lecture !
+
+📈 STATISTIQUES AFFICHÉES
+══════════════════════════════════════════════════════════════════
+
+CARTE 1: En Queue
+  • Source: colonne 'in_queue' du CSV
+  • Mise à jour: Chaque frame de vidéo
+  • Valeur: Nombre exact de personnes dans la zone queue
+
+CARTE 2: À la Caisse
+  • Source: colonne 'at_cashdesk' du CSV
+  • Mise à jour: Chaque frame de vidéo
+  • Valeur: Nombre exact de personnes à la caisse
+
+CARTE 3: Temps d'Attente Moyen
+  • Source: colonne 'avg_wait_time' du CSV
+  • Unité: Secondes
+  • Alerte: Si > 120s (2 minutes)
+
+CARTE 4: Alertes
+  • Calculé: avg_wait_time > 120s
+  • Déclenchement: Automatique
+  • Affichage: Bannière rouge + badge
+
+📊 GRAPHIQUES
+══════════════════════════════════════════════════════════════════
+
+GRAPHIQUE TEMPS D'ATTENTE (Ligne):
+  • Affiche les 7 dernières frames
+  • Axe X: Temps en secondes
+  • Axe Y: Temps d'attente moyen
+  • Mise à jour: Synchronisée avec vidéo
+
+GRAPHIQUE RÉPARTITION (Donut):
+  • En Queue: Bleu (#4a9eff)
+  • À la Caisse: Orange (#ffab00)
+  • Terminé: Vert (#00ff88)
+  • Données: Temps réel du CSV
+
+📋 TABLEAU DES CLIENTS
+══════════════════════════════════════════════════════════════════
+
+Génération Dynamique:
+  • Une ligne par personne en queue
+  • Une ligne par personne à la caisse
+  • ID auto-généré (C1, C2, C3...)
+  • Temps d'attente du CSV
+  • Badge coloré selon statut
+
+Badges:
+  🟢 "En service" (Vert) : À la caisse
+  🟡 "En attente" (Jaune) : En queue, < 120s
+  🔴 "⚠️ Alerte" (Rouge) : En queue, > 120s
+
+🔄 COMMENT ÇA MARCHE
+══════════════════════════════════════════════════════════════════
+
+1. CHARGEMENT INITIAL
+   ┌──────────────────────────────────────┐
+   │ Fetch CSV → Parse données → Array   │
+   └──────────────────────────────────────┘
+
+2. SYNCHRONISATION VIDÉO
+   ┌──────────────────────────────────────┐
+   │ Video.timeupdate → Trouve frame     │
+   │ → Met à jour dashboard               │
+   └──────────────────────────────────────┘
+
+3. MISE À JOUR UI
+   ┌──────────────────────────────────────┐
+   │ Stats → Graphiques → Tableau        │
+   └──────────────────────────────────────┘
+
+🧪 TESTER AVEC DIFFÉRENTES VIDÉOS
+══════════════════════════════════════════════════════════════════
+
+Pour changer de vidéo source:
+
+1. Analysez d'abord la nouvelle vidéo:
+   python3 queue_analyzer.py test/queue_X.mp4
+
+2. Modifiez dashboard_clean.html:
+   • Ligne ~410: src="test/queue_X.mp4"
+   • Ligne ~430: src="results/queue_X_analysis/output_video.mp4"
+
+3. Modifiez le JavaScript (ligne ~730):
+   const response = await fetch('results/queue_X_analysis/queue_statistics.csv');
+
+4. Relancez le serveur:
+   python3 start_dashboard.py
+
+🐛 DÉPANNAGE
+══════════════════════════════════════════════════════════════════
+
+PROBLÈME: "Failed to fetch CSV"
+SOLUTION:
+  ✓ Vérifiez que le serveur HTTP est lancé
+  ✓ Utilisez python3 start_dashboard.py
+  ✓ Ne pas ouvrir le fichier HTML directement (file://)
+
+PROBLÈME: "Données ne changent pas"
+SOLUTION:
+  ✓ Lancez la vidéo analysée (droite)
+  ✓ Vérifiez la console du navigateur (F12)
+  ✓ Assurez-vous que le CSV existe
+
+PROBLÈME: "Vidéo ne se charge pas"
+SOLUTION:
+  ✓ Vérifiez les chemins dans le HTML
+  ✓ Assurez-vous que les fichiers existent
+  ✓ Codec vidéo supporté (MP4/H.264)
+
+PROBLÈME: "Port 8000 déjà utilisé"
+SOLUTION:
+  • Modifiez PORT = 8000 dans start_dashboard.py
+  • Ou tuez le processus: lsof -ti:8000 | xargs kill
+
+📊 STRUCTURE DES DONNÉES CSV
+══════════════════════════════════════════════════════════════════
+
+Colonnes utilisées:
+  • frame: Numéro de frame
+  • time_sec: Temps en secondes
+  • in_queue: Nombre en queue (STAT PRINCIPALE)
+  • at_cashdesk: Nombre à la caisse (STAT PRINCIPALE)
+  • avg_wait_time: Temps d'attente moyen (STAT PRINCIPALE)
+  • completed_customers: Clients terminés
+
+Exemple:
+  frame,time_sec,in_queue,at_cashdesk,avg_wait_time
+  0,0.0,3,1,0.0
+  150,10.0,5,2,45.5
+  300,20.0,4,1,67.8
+
+💡 CONSEILS POUR LA PRÉSENTATION
+══════════════════════════════════════════════════════════════════
+
+1. Démarrez le serveur AVANT la présentation
+2. Ouvrez le dashboard dans le navigateur
+3. Préparez la vidéo en pause au début
+4. Expliquez d'abord l'interface
+5. Lancez la vidéo et montrez la synchronisation
+6. Pointez les changements en temps réel
+7. Mettez en pause pour expliquer les détails
+
+POINTS À SOULIGNER:
+  ✓ "Les données proviennent de l'analyse réelle"
+  ✓ "Tout est synchronisé avec la vidéo"
+  ✓ "Les graphiques s'actualisent automatiquement"
+  ✓ "Les alertes se déclenchent selon le seuil"
+  ✓ "Le tableau reflète l'état exact du système"
+
+🎉 AVANTAGES DU SYSTÈME
+══════════════════════════════════════════════════════════════════
+
+✅ Aucune donnée fictive ou aléatoire
+✅ Synchronisation parfaite vidéo-données
+✅ Mise à jour en temps réel
+✅ Basé sur l'analyse IA réelle
+✅ Interface professionnelle
+✅ Prêt pour démonstration
+
+═══════════════════════════════════════════════════════════════════
+🚀 Votre dashboard affiche maintenant les VRAIES DONNÉES ! 🎯
+═══════════════════════════════════════════════════════════════════

@@ -1,0 +1,226 @@
+╔════════════════════════════════════════════════════════════════╗
+║          SYSTÈME D'ALERTES - TEMPS D'ATTENTE EXCESSIFS        ║
+╚════════════════════════════════════════════════════════════════╝
+
+📋 FONCTIONNALITÉ
+──────────────────────────────────────────────────────────────────
+
+Le système surveille en temps réel le temps d'attente de chaque client
+dans la queue et déclenche automatiquement une ALERTE quand un client
+attend plus de 2 MINUTES (120 secondes).
+
+🎯 OBJECTIF
+──────────────────────────────────────────────────────────────────
+
+Identifier rapidement les situations problématiques où les clients
+attendent trop longtemps, permettant ainsi :
+  • D'ouvrir une caisse supplémentaire
+  • D'affecter plus de personnel
+  • D'améliorer le service client
+  • D'optimiser la gestion de la queue
+
+⚙️ PARAMÈTRES
+──────────────────────────────────────────────────────────────────
+
+Seuil d'alerte : 120 secondes (2 minutes)
+  → Modifiable dans le code : monitor.ALERT_THRESHOLD
+
+Fréquence de vérification : À chaque frame
+  → Détection en temps réel
+
+🚨 DÉCLENCHEMENT D'UNE ALERTE
+──────────────────────────────────────────────────────────────────
+
+Conditions :
+  1. Client dans la zone "Queue"
+  2. Timer du client actif (queue_entry_time défini)
+  3. Temps écoulé > 120 secondes
+  4. Première alerte pour ce client (pas de doublon)
+
+Quand une alerte se déclenche :
+  ✓ Message dans la console
+  ✓ Enregistrement dans la liste des alertes
+  ✓ Affichage visuel sur la vidéo
+  ✓ Sauvegarde dans alerts.json
+
+📺 AFFICHAGE VISUEL
+──────────────────────────────────────────────────────────────────
+
+1. BOUNDING BOX
+   • Couleur : Rouge vif CLIGNOTANT
+   • Épaisseur : 5 pixels (plus épais que normal)
+   • Effet : Alterne entre rouge clair et rouge foncé
+
+2. LABEL PERSONNALISÉ
+   • Format : "🚨 C[ID] | ALERTE: Xm Ys 🚨"
+   • Exemple : "🚨 C7 | ALERTE: 2m 15s 🚨"
+   • Couleur : Rouge vif
+
+3. BANNIÈRE D'ALERTE (Header)
+   • Position : Bas du header (bande rouge)
+   • Texte : "🚨 ALERTE: X client(s) attendent > 2 minutes!"
+   • Effet : Clignotant
+   • Affichage : Seulement quand il y a des alertes actives
+
+📊 LOGS CONSOLE
+──────────────────────────────────────────────────────────────────
+
+Format du message d'alerte :
+
+  ============================================================
+  🚨 ALERTE : TEMPS D'ATTENTE EXCESSIF !
+  ============================================================
+  Client C7 attend depuis 125.3s (2.1 min)
+  Seuil : 120.0s (2 minutes)
+  Temps : 138.5s dans la vidéo
+  ============================================================
+
+📁 FICHIERS GÉNÉRÉS
+──────────────────────────────────────────────────────────────────
+
+1. alerts.json
+   Structure :
+   {
+     "threshold_seconds": 120.0,
+     "threshold_minutes": 2.0,
+     "total_alerts": 3,
+     "alerts": [
+       {
+         "customer_id": 7,
+         "wait_time": 125.3,
+         "frame": 1880,
+         "time": 138.5
+       },
+       ...
+     ]
+   }
+
+2. summary.txt (section alertes)
+   Contient :
+   • Nombre total d'alertes
+   • Détails de chaque alerte
+   • Temps d'attente exact
+   • Moment dans la vidéo
+
+📈 EXEMPLE CONCRET
+──────────────────────────────────────────────────────────────────
+
+Scénario :
+  t=10.0s  : Queue s'active, C1, C2, C3 démarrent leurs timers
+  t=130.0s : C1 toujours dans la queue
+             → Temps écoulé = 130 - 10 = 120s
+             → 🚨 ALERTE DÉCLENCHÉE pour C1
+
+  t=135.0s : C1 arrive à la caisse
+             → Alerte termine, temps final = 125s
+             → Enregistré dans alerts.json
+
+  t=140.0s : C2 toujours dans la queue
+             → Temps écoulé = 140 - 10 = 130s
+             → 🚨 ALERTE DÉCLENCHÉE pour C2
+
+Résultat :
+  • 2 alertes au total
+  • C1 : 125s (2m 5s)
+  • C2 : Temps d'attente > 130s
+
+🔧 PERSONNALISATION
+──────────────────────────────────────────────────────────────────
+
+Pour changer le seuil d'alerte :
+
+1. Ouvrir queue_analyzer.py
+2. Trouver la ligne (dans QueueMonitor.__init__) :
+   self.ALERT_THRESHOLD = 120.0  # 2 minutes
+
+3. Modifier la valeur :
+   self.ALERT_THRESHOLD = 180.0  # 3 minutes
+   self.ALERT_THRESHOLD = 60.0   # 1 minute
+   self.ALERT_THRESHOLD = 300.0  # 5 minutes
+
+4. Sauvegarder et relancer l'analyse
+
+📊 STATISTIQUES DANS LE RÉSUMÉ
+──────────────────────────────────────────────────────────────────
+
+Le fichier summary.txt inclut maintenant :
+
+╔══════════════════════════════════════════════════════════════╗
+║  🚨 ALERTES - TEMPS D'ATTENTE EXCESSIFS (> 2 MINUTES)        ║
+╚══════════════════════════════════════════════════════════════╝
+
+Nombre total d'alertes : 3
+Seuil d'alerte : 120.0s (2 minutes)
+
+Détails des alertes :
+  1. Client C7
+     - Temps d'attente : 125.3s (2m 5s)
+     - Moment : 138.5s dans la vidéo
+     - Frame : 1880
+
+  2. Client C12
+     - Temps d'attente : 145.8s (2m 25s)
+     - Moment : 165.2s dans la vidéo
+     - Frame : 2240
+
+  3. Client C18
+     - Temps d'attente : 132.1s (2m 12s)
+     - Moment : 201.7s dans la vidéo
+     - Frame : 2735
+
+🎬 UTILISATION
+──────────────────────────────────────────────────────────────────
+
+Le système d'alertes est AUTOMATIQUE et s'active dès que vous
+lancez l'analyse :
+
+  python3 queue_analyzer.py video.mp4
+
+Ou avec zones existantes :
+
+  python3 queue_analyzer.py video.mp4 --skip-drawing \
+    --zones-file zones_temp.json
+
+Les alertes sont :
+  ✓ Affichées en temps réel pendant le traitement
+  ✓ Visibles sur la vidéo de sortie
+  ✓ Enregistrées dans alerts.json
+  ✓ Documentées dans summary.txt
+
+✅ AVANTAGES
+──────────────────────────────────────────────────────────────────
+
+  • Détection instantanée des problèmes
+  • Historique complet des alertes
+  • Analyse post-traitement facile
+  • Aide à la décision pour l'optimisation
+  • Preuve visuelle avec vidéo annotée
+  • Export JSON pour intégration externe
+
+🔍 ANALYSE DES RÉSULTATS
+──────────────────────────────────────────────────────────────────
+
+Après le traitement, vous pouvez :
+
+1. Consulter alerts.json pour l'analyse automatique
+2. Lire summary.txt pour le rapport détaillé
+3. Regarder la vidéo pour voir visuellement les alertes
+4. Utiliser les timestamps pour revoir les moments critiques
+
+💡 RECOMMANDATIONS
+──────────────────────────────────────────────────────────────────
+
+Si vous avez beaucoup d'alertes :
+  → Ouvrir des caisses supplémentaires
+  → Former plus de personnel
+  → Optimiser le processus de service
+  → Réorganiser l'espace de queue
+
+Si vous n'avez aucune alerte :
+  ✓ Le service est optimal
+  ✓ Les clients sont servis rapidement
+  ✓ Pas d'action nécessaire
+
+╔════════════════════════════════════════════════════════════════╗
+║  🎯 SYSTÈME D'ALERTES PRÊT ET OPÉRATIONNEL !                  ║
+╚════════════════════════════════════════════════════════════════╝

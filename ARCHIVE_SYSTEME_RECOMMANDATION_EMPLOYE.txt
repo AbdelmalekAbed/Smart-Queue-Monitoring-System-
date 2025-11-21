@@ -1,0 +1,361 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║          SYSTÈME DE RECOMMANDATION D'EMPLOYÉ - DOCUMENTATION COMPLÈTE        ║
+║                     Smart Queue Monitoring System v2.1                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📅 Date: 2025-11-16
+🎯 Objectif: Recommander automatiquement l'ajout d'un employé en cas de surcharge
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🧠 PRINCIPE DU SYSTÈME
+═══════════════════════════════════════════════════════════════════════════════
+
+Le système analyse en temps réel plusieurs indicateurs pour calculer un
+**SCORE DE SURCHARGE** (0-100) et déterminer si un employé supplémentaire
+est nécessaire pour maintenir un bon niveau de service.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ENTRÉES → ANALYSE → DÉCISION → NOTIFICATION                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 CRITÈRES D'ÉVALUATION (4 Piliers)
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. NOMBRE DE CLIENTS EN QUEUE (Poids: 30 points)                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Mesure: queue_count (nombre de personnes attendant)
+
+Points attribués:
+├─ ≥8 clients  → +30 points 🔴 "Queue très longue"
+├─ ≥5 clients  → +20 points 🟠 "Queue modérée"
+└─ ≥3 clients  → +10 points 🟡
+
+Logique:
+Une longue queue indique une capacité de service insuffisante.
+Plus il y a de clients qui attendent, plus la surcharge est évidente.
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 2. TEMPS D'ATTENTE MOYEN (Poids: 30 points)                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Mesure: avg_wait_time (en secondes)
+
+Points attribués:
+├─ ≥180s (3 min) → +30 points 🔴 "Temps d'attente très élevé"
+├─ ≥120s (2 min) → +20 points 🟠 "Temps d'attente élevé"
+└─ ≥60s  (1 min) → +10 points 🟡
+
+Logique:
+Un temps d'attente élevé = mauvaise expérience client.
+Seuil critique à 2 minutes (standard retail).
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 3. NOMBRE D'ALERTES ACTIVES (Poids: 25 points)                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Mesure: active_alerts (clients en attente >2 min)
+
+Points attribués:
+├─ ≥3 alertes → +25 points 🔴 "Nombreuses alertes actives"
+└─ ≥1 alerte  → +15 points 🟠 "Alertes détectées"
+
+Logique:
+Les alertes sont des indicateurs CONCRETS de clients mécontents.
+Plusieurs alertes simultanées = situation critique.
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 4. RATIO CLIENTS/EMPLOYÉS (Poids: 15 points)                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Mesure: customers / workers
+
+Points attribués:
+├─ ≥6:1 → +15 points 🔴 "Ratio très élevé"
+└─ ≥4:1 → +10 points 🟠 "Ratio élevé"
+
+Logique:
+Un seul employé ne peut pas gérer trop de clients efficacement.
+Ratio idéal: 3-4 clients par employé.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 SCORE DE SURCHARGE & PRIORITÉS
+═══════════════════════════════════════════════════════════════════════════════
+
+SCORE TOTAL = Somme des points (maximum 100)
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ SCORE   │ PRIORITÉ  │ BESOIN  │ COULEUR │ ACTION RECOMMANDÉE              │
+├─────────┼───────────┼─────────┼─────────┼─────────────────────────────────┤
+│ 70-100  │ CRITICAL  │ OUI ✅  │ 🔴 Rouge│ Ajouter employé IMMÉDIATEMENT   │
+│ 50-69   │ HIGH      │ OUI ✅  │ 🟠 Orange│ Ajouter employé fortement recom.│
+│ 30-49   │ MEDIUM    │ OUI ✅  │ 🟡 Jaune│ Surveiller, envisager ajout    │
+│ 0-29    │ LOW       │ NON ❌  │ 🟢 Vert │ Situation normale               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+💻 IMPLÉMENTATION TECHNIQUE
+═══════════════════════════════════════════════════════════════════════════════
+
+📁 FICHIER: queue_analyzer.py
+
+FONCTION: get_staffing_recommendation(stats: Dict) → Dict
+
+```python
+def get_staffing_recommendation(self, stats: Dict) -> Dict:
+    score = 0
+    reasons = []
+    
+    # Évaluation des 4 critères
+    if stats['in_queue'] >= 8:
+        score += 30
+        reasons.append(f"Queue très longue ({stats['in_queue']} clients)")
+    
+    if stats['avg_wait_time'] >= 180:
+        score += 30
+        reasons.append(f"Temps très élevé ({stats['avg_wait_time']:.0f}s)")
+    
+    if len(stats['alerts']) >= 3:
+        score += 25
+        reasons.append(f"Nombreuses alertes ({len(stats['alerts'])})")
+    
+    ratio = stats['customers'] / max(1, stats['workers'])
+    if ratio >= 6:
+        score += 15
+        reasons.append(f"Ratio élevé ({ratio:.1f}:1)")
+    
+    # Déterminer priorité
+    if score >= 70:
+        return {'need_staff': True, 'priority': 'CRITICAL', ...}
+```
+
+RETOUR:
+```python
+{
+    'need_staff': bool,        # Besoin d'employé?
+    'priority': str,           # 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'
+    'score': int,              # 0-100
+    'reason': str,             # Raison principale
+    'all_reasons': List[str],  # Toutes les raisons
+    'queue_count': int,
+    'avg_wait': float,
+    'active_alerts': int,
+    'workers': int,
+    'customers': int
+}
+```
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 DONNÉES CSV
+═══════════════════════════════════════════════════════════════════════════════
+
+NOUVELLES COLONNES AJOUTÉES:
+
+1. need_staff (0 ou 1)
+   → 1 si employé recommandé, 0 sinon
+
+2. staff_priority ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')
+   → Niveau de priorité
+
+3. staff_score (0-100)
+   → Score de surcharge calculé
+
+
+EXEMPLE:
+frame,time_sec,...,in_queue,avg_wait_time,...,need_staff,staff_priority,staff_score
+1800,120.5,...,10,159.51,...,1,CRITICAL,85
+1801,120.6,...,9,196.15,...,1,CRITICAL,90
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎨 AFFICHAGE VISUEL
+═══════════════════════════════════════════════════════════════════════════════
+
+1. DANS LA VIDÉO (queue_analyzer.py)
+   ────────────────────────────────────────────────────────────────────────
+
+   Position: Coin inférieur droit
+   Dimensions: 450x120 pixels
+   
+   Contenu:
+   ┌──────────────────────────────────────────────────┐
+   │ 🚨 EMPLOYÉ SUPPLÉMENTAIRE RECOMMANDÉ             │
+   │                                                  │
+   │ Priorité: CRITICAL (Score: 85/100)              │
+   │ Raison: Queue très longue (10 clients)          │
+   │ Queue: 10 | Attente: 160s | Alertes: 3          │
+   └──────────────────────────────────────────────────┘
+   
+   Couleurs:
+   • CRITICAL → Rouge vif clignotant 🔴
+   • HIGH     → Orange 🟠
+   • MEDIUM   → Jaune 🟡
+
+
+2. DANS LE DASHBOARD (dashboard_clean.html)
+   ────────────────────────────────────────────────────────────────────────
+
+   Bannière en haut (sous les alertes)
+   
+   CRITICAL:
+   ┌──────────────────────────────────────────────────────────────┐
+   │ 🚨 URGENT: Employé supplémentaire IMMÉDIATEMENT nécessaire! │
+   │ Priorité CRITICAL - Score: 85/100 | Queue: 10 | Attente:    │
+   │ 160s                                                         │
+   └──────────────────────────────────────────────────────────────┘
+   Fond: Dégradé rouge (#ff0000 → #cc0000)
+   
+   HIGH:
+   ┌──────────────────────────────────────────────────────────────┐
+   │ ⚠️  IMPORTANT: Employé supplémentaire fortement recommandé   │
+   │ Priorité HIGH - Score: 65/100 | Queue: 7 | Attente: 125s   │
+   └──────────────────────────────────────────────────────────────┘
+   Fond: Dégradé orange (#ff6b00 → #ff9500)
+   
+   MEDIUM:
+   ┌──────────────────────────────────────────────────────────────┐
+   │ 💡 SUGGESTION: Envisager un employé supplémentaire          │
+   │ Priorité MEDIUM - Score: 45/100 | Queue: 4 | Attente: 85s  │
+   └──────────────────────────────────────────────────────────────┘
+   Fond: Dégradé jaune (#ffab00 → #ffc107)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📈 SCÉNARIOS D'UTILISATION
+═══════════════════════════════════════════════════════════════════════════════
+
+SCÉNARIO 1: Matinée Calme (Score: 15)
+───────────────────────────────────────────────────────────────────────────
+├─ Queue: 2 clients             → +0 points
+├─ Temps d'attente: 35s         → +0 points
+├─ Alertes: 0                   → +0 points
+├─ Ratio: 2 clients / 1 worker  → +0 points
+└─ DÉCISION: ❌ Pas besoin d'employé supplémentaire
+
+
+SCÉNARIO 2: Heure de Pointe Modérée (Score: 45)
+───────────────────────────────────────────────────────────────────────────
+├─ Queue: 5 clients             → +20 points
+├─ Temps d'attente: 75s         → +10 points
+├─ Alertes: 1                   → +15 points
+├─ Ratio: 5:1                   → +0 points
+└─ DÉCISION: ✅ Employé recommandé (MEDIUM)
+
+
+SCÉNARIO 3: Forte Affluence (Score: 65)
+───────────────────────────────────────────────────────────────────────────
+├─ Queue: 8 clients             → +30 points
+├─ Temps d'attente: 135s        → +20 points
+├─ Alertes: 1                   → +15 points
+├─ Ratio: 8:1                   → +0 points
+└─ DÉCISION: ✅ Employé fortement recommandé (HIGH) ⚠️
+
+
+SCÉNARIO 4: Situation Critique (Score: 85)
+───────────────────────────────────────────────────────────────────────────
+├─ Queue: 10 clients            → +30 points
+├─ Temps d'attente: 195s        → +30 points
+├─ Alertes: 3                   → +25 points
+├─ Ratio: 10:1                  → +0 points
+└─ DÉCISION: ✅ Action IMMÉDIATE requise (CRITICAL) 🚨
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 UTILISATION
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ANALYSER UNE NOUVELLE VIDÉO:
+   ```bash
+   python3 queue_analyzer.py video.mp4
+   ```
+   → Le système calcule automatiquement les recommandations
+
+2. CONSULTER LES RECOMMANDATIONS:
+   • Dashboard: http://localhost:8000/dashboard_clean.html
+   • Vidéo: Panneau en bas à droite (si HIGH/CRITICAL)
+   • CSV: Colonnes need_staff, staff_priority, staff_score
+
+3. INTERPRÉTER LES RÉSULTATS:
+   • Bannière rouge 🔴 → Ajouter employé IMMÉDIATEMENT
+   • Bannière orange 🟠 → Ajouter employé très recommandé
+   • Bannière jaune 🟡 → Surveiller la situation
+   • Pas de bannière → Capacité suffisante ✅
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 AVANTAGES DU SYSTÈME
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ PROACTIF: Détecte les surcharges avant qu'elles deviennent critiques
+✅ OBJECTIF: Basé sur des métriques quantifiables, pas sur des impressions
+✅ PRIORITISÉ: Distingue les situations urgentes des cas modérés
+✅ AUTOMATISÉ: Pas besoin de surveillance manuelle constante
+✅ TEMPS RÉEL: Recommandations instantanées pendant l'analyse
+✅ TRAÇABLE: Toutes les décisions enregistrées dans le CSV
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 PERSONNALISATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Vous pouvez ajuster les seuils dans queue_analyzer.py:
+
+```python
+# Critère 1: Seuils de queue
+if queue_count >= 8:  # ← Modifier ce seuil
+    score += 30
+
+# Critère 2: Seuils de temps d'attente
+if avg_wait >= 180:   # ← 3 minutes, ajustable
+    score += 30
+
+# Critère 3: Seuils d'alertes
+if active_alerts >= 3:  # ← Modifier ce seuil
+    score += 25
+
+# Critère 4: Ratio clients/workers
+if ratio >= 6:  # ← Modifier ce ratio
+    score += 15
+
+# Seuils de priorité
+if score >= 70:   # ← CRITICAL threshold
+    priority = 'CRITICAL'
+elif score >= 50: # ← HIGH threshold
+    priority = 'HIGH'
+elif score >= 30: # ← MEDIUM threshold
+    priority = 'MEDIUM'
+```
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 MÉTRIQUES DE VALIDATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Pour valider l'efficacité du système, suivez:
+
+1. Taux de faux positifs: Recommandations inutiles / Total recommandations
+2. Taux de faux négatifs: Surcharges manquées / Total surcharges réelles
+3. Temps de réponse: Délai entre surcharge et recommandation
+4. Impact sur le service: Réduction du temps d'attente après ajout d'employé
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ SYSTÈME DE RECOMMANDATION OPÉRATIONNEL !

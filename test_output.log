@@ -1,0 +1,159 @@
+2025-11-16 05:44:49.273008: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2025-11-16 05:44:49.308274: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2025-11-16 05:44:49.969865: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+UserWarning: Specified provider 'OpenVINOExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+UserWarning: Specified provider 'CoreMLExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+qt.qpa.plugin: Could not find the Qt platform plugin "wayland" in "/home/abdou/.local/lib/python3.10/site-packages/cv2/qt/plugins"
+
+======================================================================
+ALL-IN-ONE QUEUE ANALYZER
+======================================================================
+
+Input video: test/queue_5.mp4
+Output directory: results/queue_5_analysis
+Worker zones: None
+Confidence: 0.45
+
+Loading existing zones from: zones_temp.json
+✓ Loaded 2 zones
+
+======================================================================
+STEP 2: Processing Video
+======================================================================
+
+======================================================================
+VIDEO PROCESSING - Starting Analysis
+======================================================================
+
+[1/5] Loading YOLOv8 model...
+✓ Model loaded
+
+[2/5] Opening video...
+✓ Video: 640x360 @ 30.00 FPS
+  Duration: 99.9s (2996 frames)
+
+[3/5] Initializing queue monitor...
+✓ Tracker initialized
+
+[4/5] Setting up video writer...
+✓ VideoWriter: mp4v (Resolution: 640x450)
+
+[5/5] Processing video...
+📺 Opening live analysis window NOW...
+
+  Progrès: 30/2996 (1.0%) | FPS: 13.0 | ETA: 228s  Progrès: 60/2996 (2.0%) | FPS: 15.0 | ETA: 196s  Progrès: 90/2996 (3.0%) | FPS: 15.6 | ETA: 186s  Progrès: 120/2996 (4.0%) | FPS: 12.0 | ETA: 240s  Progrès: 150/2996 (5.0%) | FPS: 10.1 | ETA: 281s  Progrès: 180/2996 (6.0%) | FPS: 9.1 | ETA: 308s  Progrès: 210/2996 (7.0%) | FPS: 8.4 | ETA: 333s  Progrès: 240/2996 (8.0%) | FPS: 7.9 | ETA: 348s  Progrès: 270/2996 (9.0%) | FPS: 7.7 | ETA: 356s  Progrès: 300/2996 (10.0%) | FPS: 7.5 | ETA: 361s  Progrès: 330/2996 (11.0%) | FPS: 7.3 | ETA: 365s  Progrès: 360/2996 (12.0%) | FPS: 7.2 | ETA: 367s  Progrès: 390/2996 (13.0%) | FPS: 7.1 | ETA: 369s  Progrès: 420/2996 (14.0%) | FPS: 7.0 | ETA: 370s  Progrès: 450/2996 (15.0%) | FPS: 7.0 | ETA: 366s
+  ============================================================
+  🚨 ALERTE : TEMPS D'ATTENTE EXCESSIF !
+  ============================================================
+  Client C1 attend depuis 15.0s (0.3 min)
+  Seuil : 15.0s (2 minutes)
+  Temps : 15.0s dans la vidéo
+  ============================================================
+
+
+  ============================================================
+  🚨 ALERTE : TEMPS D'ATTENTE EXCESSIF !
+  ============================================================
+  Client C2 attend depuis 15.0s (0.3 min)
+  Seuil : 15.0s (2 minutes)
+  Temps : 15.0s dans la vidéo
+  ============================================================
+
+  Progrès: 480/2996 (16.0%) | FPS: 7.2 | ETA: 350s  Progrès: 510/2996 (17.0%) | FPS: 7.4 | ETA: 338s  Progrès: 540/2996 (18.0%) | FPS: 7.5 | ETA: 326s
+  🎬 QUEUE ACTIVATED: First person reached cashdesk at 19.0s
+  ⏱️  Timer now starts for people in queue...
+  ⏱️  C6: Already in queue, timer started at 19.0s
+  Progrès: 570/2996 (19.0%) | FPS: 7.7 | ETA: 315s  Progrès: 600/2996 (20.0%) | FPS: 7.9 | ETA: 305s  Progrès: 630/2996 (21.0%) | FPS: 8.0 | ETA: 296s  Progrès: 660/2996 (22.0%) | FPS: 8.1 | ETA: 288s  Progrès: 690/2996 (23.0%) | FPS: 8.2 | ETA: 280s  Progrès: 720/2996 (24.0%) | FPS: 8.4 | ETA: 272s  Progrès: 750/2996 (25.0%) | FPS: 8.5 | ETA: 266s  Progrès: 780/2996 (26.0%) | FPS: 8.6 | ETA: 258s  Progrès: 810/2996 (27.0%) | FPS: 8.7 | ETA: 251s  Progrès: 840/2996 (28.0%) | FPS: 8.8 | ETA: 245s  Progrès: 870/2996 (29.0%) | FPS: 8.9 | ETA: 238s  Progrès: 900/2996 (30.0%) | FPS: 9.0 | ETA: 233s  Progrès: 930/2996 (31.0%) | FPS: 9.1 | ETA: 227s  Progrès: 960/2996 (32.0%) | FPS: 9.2 | ETA: 222s  Progrès: 990/2996 (33.0%) | FPS: 9.2 | ETA: 217s
+  ============================================================
+  🚨 ALERTE : TEMPS D'ATTENTE EXCESSIF !
+  ============================================================
+  Client C6 attend depuis 15.0s (0.3 min)
+  Seuil : 15.0s (2 minutes)
+  Temps : 34.0s dans la vidéo
+  ============================================================
+
+  Progrès: 1020/2996 (34.0%) | FPS: 9.2 | ETA: 215s  Progrès: 1050/2996 (35.0%) | FPS: 9.2 | ETA: 212s  Progrès: 1080/2996 (36.0%) | FPS: 9.2 | ETA: 207s  Progrès: 1110/2996 (37.0%) | FPS: 9.3 | ETA: 203s  Progrès: 1140/2996 (38.1%) | FPS: 9.3 | ETA: 199s  Progrès: 1170/2996 (39.1%) | FPS: 9.4 | ETA: 194s  Progrès: 1200/2996 (40.1%) | FPS: 9.5 | ETA: 190s  Progrès: 1230/2996 (41.1%) | FPS: 9.5 | ETA: 186s  Progrès: 1260/2996 (42.1%) | FPS: 9.5 | ETA: 182s  Progrès: 1290/2996 (43.1%) | FPS: 9.6 | ETA: 178s  Progrès: 1320/2996 (44.1%) | FPS: 9.6 | ETA: 174s  Progrès: 1350/2996 (45.1%) | FPS: 9.6 | ETA: 171s  Progrès: 1380/2996 (46.1%) | FPS: 9.7 | ETA: 167s  Progrès: 1410/2996 (47.1%) | FPS: 9.7 | ETA: 163s  Progrès: 1440/2996 (48.1%) | FPS: 9.7 | ETA: 160s  Progrès: 1470/2996 (49.1%) | FPS: 9.8 | ETA: 156s  Progrès: 1500/2996 (50.1%) | FPS: 9.8 | ETA: 153s  Progrès: 1530/2996 (51.1%) | FPS: 9.8 | ETA: 150s  Progrès: 1560/2996 (52.1%) | FPS: 9.8 | ETA: 146s  Progrès: 1590/2996 (53.1%) | FPS: 9.9 | ETA: 143s  Progrès: 1620/2996 (54.1%) | FPS: 9.9 | ETA: 139s  Progrès: 1650/2996 (55.1%) | FPS: 9.9 | ETA: 136s  Progrès: 1680/2996 (56.1%) | FPS: 10.0 | ETA: 132s  Progrès: 1710/2996 (57.1%) | FPS: 10.0 | ETA: 129s  Progrès: 1740/2996 (58.1%) | FPS: 10.0 | ETA: 125s  Progrès: 1770/2996 (59.1%) | FPS: 10.1 | ETA: 122s  Progrès: 1800/2996 (60.1%) | FPS: 10.1 | ETA: 119s  Progrès: 1830/2996 (61.1%) | FPS: 10.1 | ETA: 115s  Progrès: 1860/2996 (62.1%) | FPS: 10.2 | ETA: 112s  Progrès: 1890/2996 (63.1%) | FPS: 10.2 | ETA: 108s  Progrès: 1920/2996 (64.1%) | FPS: 10.2 | ETA: 105s  Progrès: 1950/2996 (65.1%) | FPS: 10.3 | ETA: 102s  Progrès: 1980/2996 (66.1%) | FPS: 10.3 | ETA: 99s  Progrès: 2010/2996 (67.1%) | FPS: 10.3 | ETA: 96s  Progrès: 2040/2996 (68.1%) | FPS: 10.4 | ETA: 92s  Progrès: 2070/2996 (69.1%) | FPS: 10.4 | ETA: 89s  Progrès: 2100/2996 (70.1%) | FPS: 10.4 | ETA: 86s  Progrès: 2130/2996 (71.1%) | FPS: 10.4 | ETA: 83s  Progrès: 2160/2996 (72.1%) | FPS: 10.5 | ETA: 80s  Progrès: 2190/2996 (73.1%) | FPS: 10.5 | ETA: 77s  Progrès: 2220/2996 (74.1%) | FPS: 10.5 | ETA: 74s  Progrès: 2250/2996 (75.1%) | FPS: 10.5 | ETA: 71s  Progrès: 2280/2996 (76.1%) | FPS: 10.5 | ETA: 68s  Progrès: 2310/2996 (77.1%) | FPS: 10.6 | ETA: 65s  Progrès: 2340/2996 (78.1%) | FPS: 10.6 | ETA: 62s  Progrès: 2370/2996 (79.1%) | FPS: 10.6 | ETA: 59s  Progrès: 2400/2996 (80.1%) | FPS: 10.6 | ETA: 56s  Progrès: 2430/2996 (81.1%) | FPS: 10.6 | ETA: 53s  Progrès: 2460/2996 (82.1%) | FPS: 10.7 | ETA: 50s  Progrès: 2490/2996 (83.1%) | FPS: 10.7 | ETA: 47s  Progrès: 2520/2996 (84.1%) | FPS: 10.7 | ETA: 44s  Progrès: 2550/2996 (85.1%) | FPS: 10.7 | ETA: 42s  Progrès: 2580/2996 (86.1%) | FPS: 10.7 | ETA: 39s  Progrès: 2610/2996 (87.1%) | FPS: 10.8 | ETA: 36s  Progrès: 2640/2996 (88.1%) | FPS: 10.8 | ETA: 33s  Progrès: 2670/2996 (89.1%) | FPS: 10.8 | ETA: 30s  Progrès: 2700/2996 (90.1%) | FPS: 10.8 | ETA: 27s  Progrès: 2730/2996 (91.1%) | FPS: 10.8 | ETA: 25s  Progrès: 2760/2996 (92.1%) | FPS: 10.8 | ETA: 22s  Progrès: 2790/2996 (93.1%) | FPS: 10.8 | ETA: 19s  Progrès: 2820/2996 (94.1%) | FPS: 10.8 | ETA: 16s  Progrès: 2850/2996 (95.1%) | FPS: 10.9 | ETA: 13s  Progrès: 2880/2996 (96.1%) | FPS: 10.9 | ETA: 11s  Progrès: 2910/2996 (97.1%) | FPS: 11.0 | ETA: 8s  Progrès: 2940/2996 (98.1%) | FPS: 11.0 | ETA: 5s  Progrès: 2970/2996 (99.1%) | FPS: 11.0 | ETA: 2s
+✓ Processing complete: 2996 frames in 270.4s (11.1 FPS)
+
+======================================================================
+RESULTS
+======================================================================
+Traceback (most recent call last):
+  File "/home/abdou/Downloads/Smart-Queue-Monitoring-System-master/queue_analyzer.py", line 1211, in main
+    summary = process_video(
+  File "/home/abdou/Downloads/Smart-Queue-Monitoring-System-master/queue_analyzer.py", line 1112, in process_video
+    json.dump({
+  File "/usr/lib/python3.10/json/__init__.py", line 179, in dump
+    for chunk in iterable:
+  File "/usr/lib/python3.10/json/encoder.py", line 431, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/usr/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 325, in _iterencode_list
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 438, in _iterencode
+    o = _default(o)
+  File "/usr/lib/python3.10/json/encoder.py", line 179, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type int64 is not JSON serializable
+QUEUE MONITORING SUMMARY
+======================================================================
+
+Video: test/queue_5.mp4
+Duration: 271.3s (2996 frames)
+
+PEOPLE TRACKED:
+  Total: 31
+  Customers: 31
+  Workers: 0
+
+CUSTOMER JOURNEY ANALYSIS:
+  Reached Cash Desk: 2
+  Completed & Left Store: 0 ✓
+  Still in Store / Incomplete: 2
+
+JOURNEY DEFINITION:
+  A customer is "completed" when they:
+  1. Enter queue line (timer starts)
+  2. Reach cash desk (timer stops)
+  3. Leave store and never return (confirmed complete)
+
+⚠️  No completed journeys found.
+Customers either didn't reach cash desk or are still in the store.
+
+╔══════════════════════════════════════════════════════════════╗
+║  🚨 ALERTES - TEMPS D'ATTENTE EXCESSIFS (> 2 MINUTES)        ║
+╚══════════════════════════════════════════════════════════════╝
+
+Nombre total d'alertes : 3
+Seuil d'alerte : 15.0s (2 minutes)
+
+Détails des alertes :
+  1. Client C1
+     - Temps d'attente : 15.0s (0m 15s)
+     - Moment : 15.0s dans la vidéo
+     - Frame : 451
+
+  2. Client C2
+     - Temps d'attente : 15.0s (0m 15s)
+     - Moment : 15.0s dans la vidéo
+     - Frame : 451
+
+  3. Client C6
+     - Temps d'attente : 15.0s (0m 15s)
+     - Moment : 34.0s dans la vidéo
+     - Frame : 1019
+
+
+OUTPUT FILES:
+  Video: results/queue_5_analysis/output_video.mp4
+  CSV: results/queue_5_analysis/queue_statistics.csv
+  Summary: results/queue_5_analysis/summary.txt
+  Alerts: results/queue_5_analysis/alerts.json
+
+
+❌ Error during processing: Object of type int64 is not JSON serializable
